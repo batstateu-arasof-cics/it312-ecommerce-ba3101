@@ -23,5 +23,5 @@ class ProductController extends Controller
         return view('catalog::show', compact('product'));
     }
 
-    // TODO (Catalog team): category page, e.g. category(Category $category)
+    // TODO (Catalog team): category page, e.g. category(Category $category).
 }
