@@ -31,7 +31,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 - [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] "Pay again" button for a pending online order
+- [x] "Pay again" button for a pending online order
 - [ ] Swap the mock for the real PayMongo test mode (only the URL, keys and signature header change)
 
 ## Interface provided — `App\Contracts\PaymentServiceInterface`
@@ -58,6 +58,8 @@ Cash on delivery and online payment through a payment gateway. This semester the
 | Method | URI | Controller@action | Middleware |
 | --- | --- | --- | --- |
 | POST | `/payments/webhook` | `WebhookController` | web (CSRF excluded) |
+| GET | `/payments/pending` | `PayAgainController@index` | web, auth |
+| POST | `/payments/orders/{order}/retry` | `PayAgainController@retry` | web, auth |
 
 ## Setup and testing
 Run two servers in two terminals:
@@ -77,3 +79,4 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-13 | Add "Pay again" button for pending online orders (Stretch) | | @locarthegreat |
