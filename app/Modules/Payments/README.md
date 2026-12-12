@@ -25,8 +25,8 @@ Cash on delivery and online payment through a payment gateway. This semester the
 > - [x] Webhook route `POST /payments/webhook` (CSRF excluded)
 
 **Your work: Must items (graded)**
-- [ ] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
-- [ ] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
+- [x] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
+- [x] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
 - [ ] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
 - [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
 
@@ -77,3 +77,5 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-12 | Add payment return pages (`/payments/success`, `/payments/failed`) | | @locarthegreat |
+| 2026-12-12 | Verify `X-Mock-Signature` header in `WebhookController` (Must 2) | | @Geo0625 |
