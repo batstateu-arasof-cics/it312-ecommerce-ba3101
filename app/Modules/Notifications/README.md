@@ -25,10 +25,10 @@ Emails for every order event (placed, paid, cancelled, shipped) and low-stock al
 > - [x] `SendOrderPlacedEmail` listener on `OrderPlaced`
 
 **Your work: Must items (graded)**
-- [ ] 1. One Mailable with a Blade template for the order email (order number, items, total)
-- [ ] 2. Listeners and templates for `PaymentConfirmed` (receipt), `OrderCancelled`, `OrderShipped` (tracking number)
-- [ ] 3. `StockLow` listener that emails every admin
-- [ ] 4. Feature tests with `Mail::fake()` for each event
+- [x] 1. One Mailable with a Blade template for the order email (order number, items, total)
+- [x] 2. Listeners and templates for `PaymentConfirmed` (receipt), `OrderCancelled`, `OrderShipped` (tracking number)
+- [x] 3. `StockLow` listener that emails every admin
+- [x] 4. Feature tests with `Mail::fake()` for each event
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Queue the mails (`ShouldQueue`) and use Mailtrap
@@ -63,7 +63,7 @@ None yet.
 ## Setup and testing
 - With `MAIL_MAILER=log`, sent mails appear in `storage/logs/laravel.log`
 - Manual test: place an order, check the log file and the `notification_logs` table
-- Automated tests:
+- Automated tests: `php artisan test tests/Feature/Notifications/NotificationEventsTest.php`
 
 ## Changelog
 | Date | Change | PR # | Author |

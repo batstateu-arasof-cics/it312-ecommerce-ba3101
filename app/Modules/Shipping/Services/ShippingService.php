@@ -4,6 +4,7 @@ namespace App\Modules\Shipping\Services;
 
 use App\Contracts\ShippingServiceInterface;
 use App\Modules\Shipping\Models\Shipment;
+use App\Modules\Shipping\Models\ShippingRate;
 use App\Modules\Users\Models\Address;
 
 class ShippingService implements ShippingServiceInterface
@@ -13,10 +14,23 @@ class ShippingService implements ShippingServiceInterface
 
     public function getShippingFee(?Address $address): float
     {
-        // TODO (Shipping team): look up shipping_rates by $address->province, then by $address->region,
-        // and fall back to DEFAULT_FEE. Seed rates for at least Batangas, Metro Manila, Cavite, Laguna.
-        // TODO (Shipping team): free shipping above a subtotal (needs a coordinated interface change with Orders team)
-        return self::DEFAULT_FEE;
+        if ($address === null) {
+            return self::DEFAULT_FEE;
+        }
+
+        $provinceFee = ShippingRate::where('province', $address->province)
+            ->whereNull('region')
+            ->value('fee');
+
+        if ($provinceFee !== null) {
+            return (float) $provinceFee;
+        }
+
+        $regionFee = ShippingRate::whereNull('province')
+            ->where('region', $address->region)
+            ->value('fee');
+
+        return $regionFee !== null ? (float) $regionFee : self::DEFAULT_FEE;
     }
 
     public function getTracking(int $orderId): ?Shipment
