@@ -6,8 +6,8 @@
 ## Team — Group 6
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
-| Members | 4 (names are in the class tracker) |
+| Group GitHub account | locarthegreat |
+| Members | Bautista, John Carlo M | | Balasi, Jessa May | Magdaong, Hazel Anne | Montealegre, Giane Georgia |
 
 ## Scope
 Cash on delivery and online payment through a payment gateway. This semester the gateway is the **mock gateway** in `/mock-gateway`: a separate server that behaves like PayMongo (API key, checkout page, signed webhooks). Handles the webhook and confirms payments. This is the project's main external system integration.
@@ -25,7 +25,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 > - [x] Webhook route `POST /payments/webhook` (CSRF excluded)
 
 **Your work: Must items (graded)**
-- [ ] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
+- [x] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
 - [ ] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
 - [ ] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
 - [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
@@ -58,6 +58,8 @@ Cash on delivery and online payment through a payment gateway. This semester the
 | Method | URI | Controller@action | Middleware |
 | --- | --- | --- | --- |
 | POST | `/payments/webhook` | `WebhookController` | web (CSRF excluded) |
+| GET | `/payments/success` | `PaymentReturnController@success` | web, auth |
+| GET | `/payments/failed` | `PaymentReturnController@failed` | web, auth |
 
 ## Setup and testing
 Run two servers in two terminals:
@@ -77,3 +79,4 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-11-27 | Must 1: Add success and failed payment return pages | — | locarthegreat |
