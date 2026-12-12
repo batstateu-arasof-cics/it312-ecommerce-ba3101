@@ -6,8 +6,8 @@
 ## Team — Group 6
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
-| Members | 4 (names are in the class tracker) |
+| Group GitHub account | @locarthegreat |
+| Members | Bautista, John Carlo M | | Balasi, Jessa May | Magdaong, Hazel Anne | Montealegre, Giane Georgia |
 
 ## Scope
 Cash on delivery and online payment through a payment gateway. This semester the gateway is the **mock gateway** in `/mock-gateway`: a separate server that behaves like PayMongo (API key, checkout page, signed webhooks). Handles the webhook and confirms payments. This is the project's main external system integration.
@@ -77,3 +77,4 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-12 | Set Group 6 GitHub account in module README | | @locarthegreat |
