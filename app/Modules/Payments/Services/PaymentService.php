@@ -3,9 +3,11 @@
 namespace App\Modules\Payments\Services;
 
 use App\Contracts\PaymentServiceInterface;
+use App\Events\PaymentConfirmed;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Gateway\GatewayClient;
 use App\Modules\Payments\Models\Payment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -41,12 +43,51 @@ class PaymentService implements PaymentServiceInterface
 
     public function handleWebhook(array $payload): void
     {
-        // The controller has already checked the signature (TODO Payments team, Must 2).
-        // TODO (Payments team, Must 3):
-        // 1. Find the payment: Payment::where('gateway_reference', $payload['data']['id'])
-        // 2. Ignore it if the payment is already paid or failed (gateways may send the same webhook twice)
-        // 3. 'checkout.paid'   -> status = paid, paid_at = now(), then PaymentConfirmed::dispatch($payment)
-        //    'checkout.failed' -> status = failed
         Log::info('Payment webhook received', $payload);
+
+        $gatewayReference = data_get($payload, 'data.id');
+        $eventType = $payload['type'] ?? null;
+
+        if (! is_string($gatewayReference) || $gatewayReference === '') {
+            Log::warning('Payment webhook missing gateway reference', $payload);
+
+            return;
+        }
+
+        $confirmedPayment = DB::transaction(function () use ($gatewayReference, $eventType): ?Payment {
+            $payment = Payment::where('gateway_reference', $gatewayReference)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $payment) {
+                return null;
+            }
+
+            // Gateways may resend the same webhook; ignore once finalized.
+            if (in_array($payment->status, [Payment::PAID, Payment::FAILED], true)) {
+                return null;
+            }
+
+            if ($eventType === 'checkout.paid') {
+                $payment->update([
+                    'status' => Payment::PAID,
+                    'paid_at' => now(),
+                ]);
+
+                return $payment->fresh();
+            }
+
+            if ($eventType === 'checkout.failed') {
+                $payment->update([
+                    'status' => Payment::FAILED,
+                ]);
+            }
+
+            return null;
+        });
+
+        if ($confirmedPayment) {
+            PaymentConfirmed::dispatch($confirmedPayment);
+        }
     }
 }
