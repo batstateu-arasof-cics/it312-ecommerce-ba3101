@@ -12,9 +12,12 @@ class WebhookController extends Controller
     /** The gateway posts here. CSRF is disabled for this URI in bootstrap/app.php. */
     public function __invoke(Request $request, PaymentServiceInterface $payments, GatewayClient $gateway)
     {
-        // TODO (Payments team, Must 2): reject the request with 401 unless the X-Mock-Signature header
-        // matches $gateway->expectedSignature($request->getContent()). Compare with hash_equals().
-        // Without this check, anyone could mark an order as paid.
+        $signature = (string) $request->header('X-Mock-Signature', '');
+        $expected = $gateway->expectedSignature($request->getContent());
+
+        if ($signature === '' || ! hash_equals($expected, $signature)) {
+            return response()->json(['message' => 'Invalid webhook signature.'], 401);
+        }
 
         $payments->handleWebhook($request->json()->all());
 
