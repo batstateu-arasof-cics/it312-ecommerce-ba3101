@@ -69,7 +69,7 @@ To use MySQL instead, set `DB_CONNECTION=mysql` and the `DB_*` values in `.env`,
 | 3 | @devsjoms | **Product Catalog** | `app/Modules/Catalog` | Medium–easy | 4 |
 | 4 | _not set yet: add it in your first PR_ | **Cart & Wishlist** | `app/Modules/Cart` | Easy | 4 |
 | 5 | @namiii94 | **Checkout & Orders** | `app/Modules/Orders` | Hard | 4 |
-| 6 | _not set yet: add it in your first PR_ | **Payments** | `app/Modules/Payments` | Hard | 4 |
+| 6 | @locarthegreat | **Payments** | `app/Modules/Payments` | Hard | 4 |
 | 7 | @rnzsmnt | **Inventory + Dashboard** | `app/Modules/Inventory`, `app/Modules/Dashboard` | Medium–hard | 4 |
 | 8 | @someones-ani | **Notifications + Shipping** | `app/Modules/Notifications`, `app/Modules/Shipping` | Medium | 4 |
 | 9 | @Tashumii | **Search & Filters** | `app/Modules/Search` | Easy | 3 |
