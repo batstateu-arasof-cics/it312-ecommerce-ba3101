@@ -50,7 +50,7 @@ None.
 ## Database
 | Table | Columns | Migration file |
 | --- | --- | --- |
-| `users` (core) | id, name, email, password, role | `database/migrations/0001_01_01_000000_create_users_table.php` |
+| `users` (core) | id, name, email, email_verified_at, password, role | `database/migrations/0001_01_01_000000_create_users_table.php` |
 | `addresses` | user_id, recipient, phone, street, barangay, city, province, region, postal_code, is_default | `database/migrations/2026_01_02_000100_create_addresses_table.php` |
 
 ## Routes
@@ -76,3 +76,4 @@ None.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-15 | Added email verification and admin user role management | — | Margarette Astilla |
