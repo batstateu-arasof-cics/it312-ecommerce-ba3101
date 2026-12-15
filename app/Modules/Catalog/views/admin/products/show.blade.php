@@ -12,6 +12,13 @@
 </div>
 
 <div class="bg-white rounded shadow p-6 space-y-3">
+    <div class="mb-4">
+        @if ($product->hasUsableImage())
+            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="max-w-md w-full rounded">
+        @else
+            <p class="text-sm text-gray-500">No image available.</p>
+        @endif
+    </div>
     <p><span class="font-medium">Category:</span> {{ $product->category->name }}</p>
     <p><span class="font-medium">Price:</span> ₱{{ number_format($product->price, 2) }}</p>
     <p>
