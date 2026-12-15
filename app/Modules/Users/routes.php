@@ -1,6 +1,8 @@
 <?php
 
+use App\Modules\Users\Http\Controllers\AdminUserController;
 use App\Modules\Users\Http\Controllers\AuthController;
+use App\Modules\Users\Http\Controllers\EmailVerificationController;
 use Illuminate\Support\Facades\Route;
 
 // Users team - Users & Auth
@@ -14,8 +16,17 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// TODO (Users team): profile and address routes, e.g.
-// Route::middleware('auth')->group(function () {
-//     Route::get('/account', ...)->name('account.edit');
-//     Route::resource('/account/addresses', AddressController::class);
-// });
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.update-role');
+});

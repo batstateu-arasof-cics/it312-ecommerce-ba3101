@@ -30,8 +30,8 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 - [ ] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Email verification
-- [ ] Admin user list with role change
+- [x] Email verification
+- [x] Admin user list with role change
 
 ## Interface provided — `App\Contracts\UserServiceInterface`
 | Method | Parameters | Returns | Status |
@@ -50,7 +50,7 @@ None.
 ## Database
 | Table | Columns | Migration file |
 | --- | --- | --- |
-| `users` (core) | id, name, email, password, role | `database/migrations/0001_01_01_000000_create_users_table.php` |
+| `users` (core) | id, name, email, email_verified_at, password, role | `database/migrations/0001_01_01_000000_create_users_table.php` |
 | `addresses` | user_id, recipient, phone, street, barangay, city, province, region, postal_code, is_default | `database/migrations/2026_01_02_000100_create_addresses_table.php` |
 
 ## Routes
@@ -59,13 +59,21 @@ None.
 | GET/POST | `/login` | `AuthController@showLogin` / `login` | guest |
 | GET/POST | `/register` | `AuthController@showRegister` / `register` | guest |
 | POST | `/logout` | `AuthController@logout` | auth |
+| GET | `/email/verify` | `EmailVerificationController@notice` | auth |
+| GET | `/email/verify/{id}/{hash}` | `EmailVerificationController@verify` | auth, signed, throttle |
+| POST | `/email/verification-notification` | `EmailVerificationController@send` | auth, throttle |
+| GET | `/admin/users` | `AdminUserController@index` | auth, admin |
+| PATCH | `/admin/users/{user}/role` | `AdminUserController@updateRole` | auth, admin |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests:
+- Manual email-verification test: register a new account, use the verification link from the configured mail transport, then confirm the account is verified.
+- Manual admin-user test: log in as an admin, open `/admin/users`, change a customer's role, and confirm a customer receives 403.
+- Automated tests: `php artisan test`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-15 | Added email verification and admin user role management | — | Margarette Astilla |
