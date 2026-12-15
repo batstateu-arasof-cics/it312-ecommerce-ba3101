@@ -27,7 +27,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 - [ ] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
 - [ ] 2. Profile page: edit name, email and password
 - [x] 3. Address book: list, add, edit, delete, set one default
-- [ ] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
+- [x] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Email verification
@@ -38,7 +38,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 | --- | --- | --- | --- |
 | `find` | `int $id` | `?User` | Done |
 | `currentUser` | — | `?User` | Done |
-| `getDefaultAddress` | `int $userId` | `?Address` | **To do** (returns null) |
+| `getDefaultAddress` | `int $userId` | `?Address` | Done (default, otherwise newest) |
 
 ## Events
 - Fires: none
@@ -76,3 +76,4 @@ None.
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-15 | Added authenticated address book with default-address handling | — | Jewel Almeria |
+| 2026-12-15 | Implemented default-address lookup and auth feature tests | — | Jewel Almeria |
