@@ -59,11 +59,13 @@ None.
 | GET/POST | `/login` | `AuthController@showLogin` / `login` | guest |
 | GET/POST | `/register` | `AuthController@showRegister` / `register` | guest |
 | POST | `/logout` | `AuthController@logout` | auth |
+| GET | `/account/profile` | `ProfileController@edit` | auth |
+| PUT | `/account/profile` | `ProfileController@update` | auth |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests:
+- Automated tests: `php artisan test`
 
 ## Changelog
 | Date | Change | PR # | Author |
