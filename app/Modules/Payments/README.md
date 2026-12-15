@@ -6,8 +6,11 @@
 ## Team — Group 6
 | | |
 | --- | --- |
-| Group GitHub account | _not set yet: add it in your first PR_ |
-| Members | 4 (names are in the class tracker) |
+| Group GitHub account | @locarthegreat |
+| Members | Bautista, John Carlo M. |
+| Members | Balasi, Jessa May |
+| Members | Magdaong, Hazel Ann O. |
+| Members | Montealegre, Gian Georgia P. |
 
 ## Scope
 Cash on delivery and online payment through a payment gateway. This semester the gateway is the **mock gateway** in `/mock-gateway`: a separate server that behaves like PayMongo (API key, checkout page, signed webhooks). Handles the webhook and confirms payments. This is the project's main external system integration.
@@ -28,7 +31,7 @@ Cash on delivery and online payment through a payment gateway. This semester the
 - [ ] 1. Return pages `/payments/success` and `/payments/failed` the gateway redirects to, showing the order number and status
 - [ ] 2. Webhook signature check in `WebhookController`: reject with 401 unless `X-Mock-Signature` matches (`hash_equals`)
 - [ ] 3. `handleWebhook()`: find the payment, update it once (ignore repeats), fire `PaymentConfirmed` on success
-- [ ] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
+- [x] 4. Feature tests: online checkout with `Http::fake()`, valid and invalid webhook signatures, repeated webhook
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] "Pay again" button for a pending online order
@@ -71,9 +74,10 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 - Gateway API: `POST /v1/checkouts` with `Authorization: Bearer sk_test_mock`. Webhook body: `{"type": "checkout.paid" | "checkout.failed", "data": {id, reference, amount, status}}`, header `X-Mock-Signature` = HMAC-SHA256 of the raw body with the webhook secret.
 - The gateway dashboard at http://localhost:9000 lists every checkout and webhook it sent, and can resend a webhook (use it to test repeats).
 - Manual test: check out with "Pay online", click Pay on the gateway page, check the `payments` row and the order status.
-- Automated tests:
+- Automated tests: `php artisan test tests/Feature/Payments`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-13 | Add Payments feature tests (Must 4) | | @hazeloseo |
