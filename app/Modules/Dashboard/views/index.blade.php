@@ -5,6 +5,8 @@
 @section('content')
 <h1 class="text-2xl font-bold mb-6">Admin dashboard</h1>
 
+<p class="mb-6"><a href="{{ route('admin.users.index') }}" class="underline">Manage users and roles</a></p>
+
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
     <div class="bg-white rounded shadow p-4">
         <p class="text-sm text-gray-500">Total sales</p>

@@ -28,6 +28,10 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        if (! $request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         return redirect()->intended(route('catalog.index'));
     }
 
@@ -48,8 +52,10 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $user->sendEmailVerificationNotification();
 
-        return redirect()->route('catalog.index')->with('success', 'Welcome, '.$user->name.'!');
+        return redirect()->route('verification.notice')
+            ->with('success', 'Welcome, '.$user->name.'! Please verify your email address.');
     }
 
     public function logout(Request $request)
