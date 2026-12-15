@@ -36,37 +36,76 @@ class Product extends Model
 
     public function imageUrl(): string
     {
-        return $this->usableImageUrl()
+        return $this->imageUrls()[0]
             ?? 'https://placehold.co/400x300?text='.urlencode($this->name);
     }
 
     public function hasUsableImage(): bool
     {
-        return $this->usableImageUrl() !== null;
+        return $this->imageUrls() !== [];
     }
 
-    private function usableImageUrl(): ?string
+    /**
+     * Return every usable image URL, retaining the stored gallery order.
+     *
+     * @return list<string>
+     */
+    public function imageUrls(): array
+    {
+        $urls = [];
+
+        foreach ($this->imagePaths() as $path) {
+            $url = $this->imageUrlFor($path);
+
+            if ($url !== null) {
+                $urls[] = $url;
+            }
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Return stored image values while accepting both legacy scalars and JSON galleries.
+     *
+     * @return list<string>
+     */
+    public function imagePaths(): array
     {
         if (! is_string($this->image) || trim($this->image) === '') {
-            return null;
+            return [];
         }
 
-        if (filter_var($this->image, FILTER_VALIDATE_URL)) {
-            $scheme = strtolower((string) parse_url($this->image, PHP_URL_SCHEME));
+        $decoded = json_decode($this->image, true);
 
-            return in_array($scheme, ['http', 'https'], true) ? $this->image : null;
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) && array_is_list($decoded)) {
+            return array_values(array_filter(
+                $decoded,
+                static fn ($path) => is_string($path) && trim($path) !== '',
+            ));
         }
 
-        if (! Str::startsWith($this->image, 'products/')
-            || str_contains($this->image, '\\')
-            || in_array('..', explode('/', $this->image), true)) {
+        return [$this->image];
+    }
+
+    public function imageUrlFor(string $path): ?string
+    {
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            $scheme = strtolower((string) parse_url($path, PHP_URL_SCHEME));
+
+            return in_array($scheme, ['http', 'https'], true) ? $path : null;
+        }
+
+        if (! Str::startsWith($path, 'products/')
+            || str_contains($path, '\\')
+            || in_array('..', explode('/', $path), true)) {
             return null;
         }
 
         try {
             $disk = Storage::disk('public');
 
-            return $disk->exists($this->image) ? $disk->url($this->image) : null;
+            return $disk->exists($path) ? $disk->url($path) : null;
         } catch (FilesystemException) {
             return null;
         }

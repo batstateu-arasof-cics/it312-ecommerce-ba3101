@@ -59,18 +59,46 @@
 
 <div>
     @isset($product)
-        <p class="block text-sm font-medium mb-1">Current image</p>
-        @if ($product->hasUsableImage())
-            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-40 h-32 object-cover rounded mb-3">
+        <p class="block text-sm font-medium mb-2">Current images</p>
+        @if ($product->imagePaths() !== [])
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">
+                @foreach ($product->imagePaths() as $imagePath)
+                    @php($imageUrl = $product->imageUrlFor($imagePath))
+                    <label class="block border rounded p-2">
+                        @if ($imageUrl)
+                            <img src="{{ $imageUrl }}" alt="{{ $product->name }} image"
+                                 class="w-full h-28 object-cover rounded">
+                        @else
+                            <span class="flex items-center justify-center w-full h-28 text-xs text-gray-500">
+                                Image unavailable
+                            </span>
+                        @endif
+                        <span class="flex items-center gap-2 mt-2 text-sm">
+                            <input type="checkbox" name="remove_images[]" value="{{ $imagePath }}"
+                                   @checked(is_array(old('remove_images')) && in_array($imagePath, old('remove_images'), true))>
+                            Remove this image
+                        </span>
+                    </label>
+                @endforeach
+            </div>
         @else
-            <p class="text-sm text-gray-500 mb-3">No usable image available.</p>
+            <p class="text-sm text-gray-500 mb-3">No images currently stored.</p>
         @endif
     @endisset
 
-    <label for="image" class="block text-sm font-medium mb-1">Product image (optional)</label>
-    <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+    <label for="images" class="block text-sm font-medium mb-1">Product images (optional)</label>
+    <input id="images" name="images[]" type="file" multiple
+           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
            class="w-full border rounded px-3 py-2">
-    <p class="text-xs text-gray-500 mt-1">JPG, JPEG, PNG, or WEBP; maximum size 2 MB.</p>
+    <p class="text-xs text-gray-500 mt-1">
+        JPG, JPEG, PNG, or WEBP; maximum 2 MB each and 3 images total.
+    </p>
+    @error('images')
+        <p class="text-sm text-red-700 mt-1">{{ $message }}</p>
+    @enderror
+    @error('images.*')
+        <p class="text-sm text-red-700 mt-1">{{ $message }}</p>
+    @enderror
     @error('image')
         <p class="text-sm text-red-700 mt-1">{{ $message }}</p>
     @enderror
