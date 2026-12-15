@@ -4,13 +4,11 @@ namespace App\Modules\Payments\Http\Controllers;
 
 use App\Contracts\PaymentServiceInterface;
 use App\Http\Controllers\Controller;
+use App\Modules\Payments\Exceptions\CheckoutCreationFailed;
 use App\Modules\Orders\Models\Order;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use UnexpectedValueException;
 
 class PayAgainController extends Controller
 {
@@ -42,8 +40,8 @@ class PayAgainController extends Controller
 
         try {
             $payment = $payments->createPayment($order, 'online');
-        } catch (ConnectionException|RequestException|UnexpectedValueException) {
-            return back()->with('error', 'Could not start payment. Your order is still pending; please try again.');
+        } catch (CheckoutCreationFailed) {
+            return back()->with('error', CheckoutCreationFailed::USER_MESSAGE);
         }
 
         if ($payment->checkout_url) {

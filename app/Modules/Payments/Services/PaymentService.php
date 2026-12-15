@@ -5,6 +5,7 @@ namespace App\Modules\Payments\Services;
 use App\Contracts\PaymentServiceInterface;
 use App\Events\PaymentConfirmed;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Payments\Exceptions\CheckoutCreationFailed;
 use App\Modules\Payments\Gateway\GatewayClient;
 use App\Modules\Payments\Models\Payment;
 use Illuminate\Http\Client\ConnectionException;
@@ -37,7 +38,7 @@ class PaymentService implements PaymentServiceInterface
             } catch (ConnectionException|RequestException|UnexpectedValueException $e) {
                 $payment->update(['status' => Payment::FAILED]);
                 Log::warning('Could not create checkout', ['payment' => $payment->id, 'error' => $e->getMessage()]);
-                throw $e;
+                throw new CheckoutCreationFailed($e);
             }
         }
 

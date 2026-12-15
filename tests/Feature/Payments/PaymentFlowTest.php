@@ -6,12 +6,14 @@ use App\Contracts\PaymentServiceInterface;
 use App\Events\PaymentConfirmed;
 use App\Models\User;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Payments\Exceptions\CheckoutCreationFailed;
 use App\Modules\Payments\Gateway\GatewayClient;
 use App\Modules\Payments\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class PaymentFlowTest extends TestCase
@@ -77,6 +79,59 @@ class PaymentFlowTest extends TestCase
             'order_id' => $order->id,
             'gateway_reference' => 'mock_checkout_1',
             'status' => Payment::PENDING,
+        ]);
+    }
+
+    public function test_checkout_creation_failure_is_reported_without_changing_the_orders_controller(): void
+    {
+        config([
+            'services.payment_gateway.driver' => 'paymongo',
+            'services.payment_gateway.secret' => 'sk_test_example',
+            'services.payment_gateway.paymongo_url' => 'https://api.paymongo.com',
+        ]);
+        Http::fake([
+            'https://api.paymongo.com/v2/checkout_sessions' => Http::response(['errors' => []], 503),
+        ]);
+
+        $order = $this->makeOrder(User::factory()->create());
+        Route::middleware('web')->get('/payments-test/checkout-failure', function () use ($order): void {
+            app(PaymentServiceInterface::class)->createPayment($order, 'online');
+        });
+
+        $this->get('/payments-test/checkout-failure')
+            ->assertRedirect(route('payments.pending'))
+            ->assertSessionHas('error', CheckoutCreationFailed::USER_MESSAGE);
+        $this->getJson('/payments-test/checkout-failure')
+            ->assertStatus(502)
+            ->assertJson(['message' => CheckoutCreationFailed::USER_MESSAGE]);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $order->id,
+            'status' => Payment::FAILED,
+        ]);
+        $this->assertDatabaseCount('payments', 2);
+    }
+
+    public function test_retry_shows_a_clear_message_when_checkout_creation_fails(): void
+    {
+        config([
+            'services.payment_gateway.driver' => 'mock',
+            'services.payment_gateway.url' => 'https://mock.test',
+        ]);
+        Http::fake([
+            'https://mock.test/v1/checkouts' => Http::response(['error' => 'unavailable'], 503),
+        ]);
+
+        $owner = User::factory()->create();
+        $order = $this->makeOrder($owner);
+
+        $this->actingAs($owner)
+            ->from(route('payments.pending'))
+            ->post(route('payments.retry', $order))
+            ->assertRedirect(route('payments.pending'))
+            ->assertSessionHas('error', CheckoutCreationFailed::USER_MESSAGE);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $order->id,
+            'status' => Payment::FAILED,
         ]);
     }
 
