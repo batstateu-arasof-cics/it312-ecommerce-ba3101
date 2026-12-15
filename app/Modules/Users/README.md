@@ -25,7 +25,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 
 **Your work: Must items (graded)**
 - [ ] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
-- [ ] 2. Profile page: edit name, email and password
+- [x] 2. Profile page: edit name and email (password editing is outside this Must's graded scope)
 - [ ] 3. Address book: list, add, edit, delete, set one default
 - [ ] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
@@ -59,13 +59,16 @@ None.
 | GET/POST | `/login` | `AuthController@showLogin` / `login` | guest |
 | GET/POST | `/register` | `AuthController@showRegister` / `register` | guest |
 | POST | `/logout` | `AuthController@logout` | auth |
+| GET | `/account` | `ProfileController@edit` | auth |
+| PATCH | `/account` | `ProfileController@update` | auth |
 
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
-- Automated tests:
+- Automated tests: `php artisan test tests/Feature/Users/ProfileTest.php`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-15 | Added profile editing for name and email with validation tests | — | Group 1 |

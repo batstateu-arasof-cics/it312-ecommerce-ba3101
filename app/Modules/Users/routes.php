@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Users\Http\Controllers\AuthController;
+use App\Modules\Users\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Users team - Users & Auth
@@ -14,8 +15,7 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// TODO (Users team): profile and address routes, e.g.
-// Route::middleware('auth')->group(function () {
-//     Route::get('/account', ...)->name('account.edit');
-//     Route::resource('/account/addresses', AddressController::class);
-// });
+Route::middleware('auth')->group(function () {
+    Route::get('/account', [ProfileController::class, 'edit'])->name('account.edit');
+    Route::patch('/account', [ProfileController::class, 'update'])->name('account.update');
+});
