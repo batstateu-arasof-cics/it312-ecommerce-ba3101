@@ -26,7 +26,7 @@ Categories, product listing, product detail page, and admin product management w
 - [ ] 1. Category page (`/categories/{slug}`) and working links in the sidebar
 - [ ] 2. Admin product list, create, edit, deactivate (`/admin/products`) with validation (price > 0, unique slug from name)
 - [ ] 3. Product image upload to `storage/app/public/products`; update `Product::imageUrl()`
-- [ ] 4. Admin category create, edit, delete + feature tests for the admin pages
+- [x] 4. Admin category create, edit, delete + feature tests for the admin pages
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Multiple images per product
@@ -62,11 +62,17 @@ Categories, product listing, product detail page, and admin product management w
 | --- | --- | --- | --- |
 | GET | `/products` | `ProductController@index` | — |
 | GET | `/products/{product:slug}` | `ProductController@show` | — |
+| GET | `/admin/categories` | `AdminCategoryController@index` | `auth`, `admin` |
+| GET | `/admin/categories/create` | `AdminCategoryController@create` | `auth`, `admin` |
+| POST | `/admin/categories` | `AdminCategoryController@store` | `auth`, `admin` |
+| GET | `/admin/categories/{category}/edit` | `AdminCategoryController@edit` | `auth`, `admin` |
+| PUT/PATCH | `/admin/categories/{category}` | `AdminCategoryController@update` | `auth`, `admin` |
+| DELETE | `/admin/categories/{category}` | `AdminCategoryController@destroy` | `auth`, `admin` |
 
 ## Setup and testing
 - Seeded data: 4 categories, 12 products
 - Manual test: open `/products`, open a product, check price and stock
-- Automated tests:
+- Automated tests: `php artisan test --filter=AdminCategoryCrudTest`
 
 ## Changelog
 | Date | Change | PR # | Author |
