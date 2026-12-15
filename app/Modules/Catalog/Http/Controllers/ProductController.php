@@ -20,8 +20,28 @@ class ProductController extends Controller
     {
         abort_unless($product->is_active, 404);
 
-        return view('catalog::show', compact('product'));
+        $product->loadMissing('category');
+        $relatedProducts = $product->category
+            ? $product->category->products()
+                ->active()
+                ->whereKeyNot($product->getKey())
+                ->latest('id')
+                ->limit(4)
+                ->get()
+            : collect();
+
+        return view('catalog::show', compact('product', 'relatedProducts'));
     }
 
-    // TODO (Catalog team): category page, e.g. category(Category $category)
+    public function category(Category $category)
+    {
+        $products = $category->products()
+            ->active()
+            ->with('category')
+            ->latest()
+            ->paginate(12);
+        $categories = Category::orderBy('name')->get();
+
+        return view('catalog::category', compact('category', 'products', 'categories'));
+    }
 }

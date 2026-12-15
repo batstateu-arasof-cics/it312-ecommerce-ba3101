@@ -8,8 +8,11 @@
         <h2 class="font-semibold mb-2">Categories</h2>
         <ul class="space-y-1 text-sm">
             @foreach ($categories as $category)
-                {{-- TODO (Catalog team): link to the category page --}}
-                <li>{{ $category->name }}</li>
+                <li>
+                    <a href="{{ route('catalog.category', $category) }}" class="hover:underline">
+                        {{ $category->name }}
+                    </a>
+                </li>
             @endforeach
         </ul>
     </aside>
