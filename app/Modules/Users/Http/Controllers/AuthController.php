@@ -60,6 +60,4 @@ class AuthController extends Controller
 
         return redirect()->route('catalog.index');
     }
-
-    // TODO (Users team): forgot password + reset password (password_reset_tokens table already exists)
 }
