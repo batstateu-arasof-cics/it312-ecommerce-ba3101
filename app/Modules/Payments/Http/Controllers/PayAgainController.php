@@ -6,8 +6,11 @@ use App\Contracts\PaymentServiceInterface;
 use App\Http\Controllers\Controller;
 use App\Modules\Orders\Models\Order;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use UnexpectedValueException;
 
 class PayAgainController extends Controller
 {
@@ -37,12 +40,16 @@ class PayAgainController extends Controller
                 ->with('error', 'Only pending online orders can be paid again.');
         }
 
-        $payment = $payments->createPayment($order, 'online');
+        try {
+            $payment = $payments->createPayment($order, 'online');
+        } catch (ConnectionException|RequestException|UnexpectedValueException) {
+            return back()->with('error', 'Could not start payment. Your order is still pending; please try again.');
+        }
 
         if ($payment->checkout_url) {
             return redirect()->away($payment->checkout_url);
         }
 
-        return back()->with('error', 'Payment gateway is currently unavailable. Please try again.');
+        return back()->with('error', 'No checkout link was returned. Please try again.');
     }
 }

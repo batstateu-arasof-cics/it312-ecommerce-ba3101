@@ -3,11 +3,15 @@
 namespace App\Modules\Payments\Services;
 
 use App\Contracts\PaymentServiceInterface;
+use App\Events\PaymentConfirmed;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Gateway\GatewayClient;
 use App\Modules\Payments\Models\Payment;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Throwable;
+use UnexpectedValueException;
 
 class PaymentService implements PaymentServiceInterface
 {
@@ -30,9 +34,10 @@ class PaymentService implements PaymentServiceInterface
                     'gateway_reference' => $checkout['id'],
                     'checkout_url' => $checkout['checkout_url'],
                 ]);
-            } catch (Throwable $e) {
-                // Gateway down: the order stays pending and the customer stays on our site.
+            } catch (ConnectionException|RequestException|UnexpectedValueException $e) {
+                $payment->update(['status' => Payment::FAILED]);
                 Log::warning('Could not create checkout', ['payment' => $payment->id, 'error' => $e->getMessage()]);
+                throw $e;
             }
         }
 
@@ -41,12 +46,69 @@ class PaymentService implements PaymentServiceInterface
 
     public function handleWebhook(array $payload): void
     {
-        // The controller has already checked the signature (TODO Payments team, Must 2).
-        // TODO (Payments team, Must 3):
-        // 1. Find the payment: Payment::where('gateway_reference', $payload['data']['id'])
-        // 2. Ignore it if the payment is already paid or failed (gateways may send the same webhook twice)
-        // 3. 'checkout.paid'   -> status = paid, paid_at = now(), then PaymentConfirmed::dispatch($payment)
-        //    'checkout.failed' -> status = failed
-        Log::info('Payment webhook received', $payload);
+        $eventType = null;
+        foreach ([
+            $payload['type'] ?? null,
+            data_get($payload, 'data.attributes.type'),
+            data_get($payload, 'data.type'),
+        ] as $candidate) {
+            if (is_string($candidate) && in_array($candidate, [
+                'checkout.paid',
+                'checkout.failed',
+                'checkout_session.payment.paid',
+                'checkout_session.payment.failed',
+            ], true)) {
+                $eventType = $candidate;
+                break;
+            }
+        }
+
+        $checkout = data_get($payload, 'data.data')
+            ?? data_get($payload, 'data.attributes.data')
+            ?? (($payload['type'] ?? null) === 'checkout_session' ? $payload : null)
+            ?? ($payload['data'] ?? []);
+        $reference = is_array($checkout) ? ($checkout['id'] ?? null) : null;
+        $checkoutPayments = data_get($payload, 'attributes.payments', []);
+        $hasPaidCheckoutPayment = is_array($checkoutPayments)
+            && in_array('paid', array_map(
+                fn ($payment): mixed => data_get($payment, 'attributes.status'),
+                $checkoutPayments,
+            ), true);
+        $isPaidCheckoutResource = ($payload['type'] ?? null) === 'checkout_session'
+            && (
+                data_get($payload, 'attributes.payment_intent.attributes.status') === 'succeeded'
+                || $hasPaidCheckoutPayment
+            );
+
+        $status = match ($eventType) {
+            'checkout.paid', 'checkout_session.payment.paid' => Payment::PAID,
+            'checkout.failed', 'checkout_session.payment.failed' => Payment::FAILED,
+            default => $isPaidCheckoutResource ? Payment::PAID : null,
+        };
+
+        if ($status === null || ! is_string($reference) || $reference === '') {
+            return;
+        }
+
+        $confirmedPayment = DB::transaction(function () use ($reference, $status): ?Payment {
+            $payment = Payment::where('gateway_reference', $reference)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $payment || $payment->status !== Payment::PENDING) {
+                return null;
+            }
+
+            $payment->update([
+                'status' => $status,
+                'paid_at' => $status === Payment::PAID ? now() : null,
+            ]);
+
+            return $status === Payment::PAID ? $payment->fresh() : null;
+        });
+
+        if ($confirmedPayment) {
+            PaymentConfirmed::dispatch($confirmedPayment);
+        }
     }
 }
