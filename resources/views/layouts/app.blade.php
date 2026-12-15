@@ -21,6 +21,7 @@
                     <a href="{{ route('cart.index') }}" class="hover:underline">Cart</a>
                     <a href="{{ route('orders.index') }}" class="hover:underline">My Orders</a>
                     <a href="{{ route('account.edit') }}" class="hover:underline">Profile</a>
+                    <a href="{{ route('account.addresses.index') }}" class="hover:underline">Address book</a>
                     @if (auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="hover:underline font-semibold">Admin</a>
                     @endif
