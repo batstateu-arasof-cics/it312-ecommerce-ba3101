@@ -25,7 +25,7 @@ Registration, login/logout, password reset, roles (customer/admin), profile, and
 
 **Your work: Must items (graded)**
 - [ ] 1. Forgot password and reset password pages (table `password_reset_tokens` exists; mail goes to the log)
-- [ ] 2. Profile page: edit name, email and password
+- [x] 2. Profile page: edit name, email and password
 - [x] 3. Address book: list, add, edit, delete, set one default
 - [ ] 4. `UserService::getDefaultAddress()` (Orders team and Shipping team need this) + feature tests for login, register and addresses
 
@@ -70,6 +70,7 @@ None.
 ## Setup and testing
 - Seeded accounts: `admin@shop.test` / `password`, `customer@shop.test` / `password`
 - Manual test: register a new account, log out, log in again, open `/admin` as the customer (expect 403)
+- Manual profile test: update the profile name/email; change the password with the current password and matching confirmation; log in with the new password.
 - Manual address-book test: add two addresses, set the second as default, edit and delete an address, and confirm only one remains default.
 - Automated tests: `php artisan test`
 
@@ -77,4 +78,5 @@ None.
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2026-12-15 | Added profile password updates with current-password verification | — | Margarette Astilla |
 | 2026-12-15 | Added authenticated address book with default-address handling | — | Jewel Almeria |

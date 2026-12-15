@@ -4,6 +4,7 @@ namespace Tests\Feature\Users;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -30,7 +31,9 @@ class ProfileTest extends TestCase
             ->get(route('account.edit'))
             ->assertOk()
             ->assertSee('Original Name')
-            ->assertSee('original@example.com');
+            ->assertSee('original@example.com')
+            ->assertSee('name="current_password"', false)
+            ->assertSee('name="password_confirmation"', false);
 
         $this->actingAs($user)
             ->put(route('account.update'), [
@@ -45,6 +48,75 @@ class ProfileTest extends TestCase
             'name' => 'Updated Name',
             'email' => 'updated@example.com',
         ]);
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_user_can_change_password_with_current_password_and_confirmation(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password123']);
+
+        $this->actingAs($user)
+            ->put(route('account.update'), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'current_password' => 'old-password123',
+                'password' => 'new-password123',
+                'password_confirmation' => 'new-password123',
+            ])
+            ->assertRedirect(route('account.edit'))
+            ->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('new-password123', $user->fresh()->password));
+    }
+
+    public function test_password_change_requires_the_current_password(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password123']);
+
+        $this->actingAs($user)
+            ->put(route('account.update'), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'password' => 'new-password123',
+                'password_confirmation' => 'new-password123',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertTrue(Hash::check('old-password123', $user->fresh()->password));
+    }
+
+    public function test_password_change_rejects_incorrect_current_password(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password123']);
+
+        $this->actingAs($user)
+            ->put(route('account.update'), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'current_password' => 'wrong-password',
+                'password' => 'new-password123',
+                'password_confirmation' => 'new-password123',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertTrue(Hash::check('old-password123', $user->fresh()->password));
+    }
+
+    public function test_password_change_requires_matching_confirmation(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password123']);
+
+        $this->actingAs($user)
+            ->put(route('account.update'), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'current_password' => 'old-password123',
+                'password' => 'new-password123',
+                'password_confirmation' => 'different-password123',
+            ])
+            ->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('old-password123', $user->fresh()->password));
     }
 
     public function test_user_can_keep_their_own_email_address(): void
