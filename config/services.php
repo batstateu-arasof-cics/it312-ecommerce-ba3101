@@ -28,11 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Payments team - payment gateway. Defaults point to the mock gateway in /mock-gateway.
+    // Payments team - mock by default; set driver=paymongo for PayMongo test mode.
     'payment_gateway' => [
+        'driver' => env('PAYMENT_GATEWAY_DRIVER', 'mock'),
         'url' => env('PAYMENT_GATEWAY_URL', 'http://localhost:9000'),
         'secret' => env('PAYMENT_GATEWAY_SECRET', 'sk_test_mock'),
         'webhook_secret' => env('PAYMENT_GATEWAY_WEBHOOK_SECRET', 'whsec_mock'),
+        'paymongo_url' => env('PAYMONGO_API_URL', 'https://api.paymongo.com'),
     ],
 
     'slack' => [
