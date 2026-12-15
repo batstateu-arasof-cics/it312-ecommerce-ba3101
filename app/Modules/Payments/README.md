@@ -85,3 +85,4 @@ php -S localhost:9000 mock-gateway/index.php   # the gateway, http://localhost:9
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-13 | Add "Pay again" button for pending online orders (Stretch) | | @locarthegreat |
+| 2026-12-15 | Add PayMongo checkout, signed webhooks, and failure handling | pending | @locarthegreat |
