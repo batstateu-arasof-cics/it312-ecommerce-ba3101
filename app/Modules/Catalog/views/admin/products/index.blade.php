@@ -14,6 +14,7 @@
     <table class="w-full text-sm">
         <thead class="border-b text-left">
             <tr>
+                <th class="p-4">Image</th>
                 <th class="p-4">Name</th>
                 <th class="p-4">Category</th>
                 <th class="p-4">Price</th>
@@ -24,6 +25,13 @@
         <tbody>
             @forelse ($products as $product)
                 <tr class="border-b last:border-b-0">
+                    <td class="p-4">
+                        @if ($product->hasUsableImage())
+                            <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" class="w-16 h-12 object-cover rounded">
+                        @else
+                            <span class="text-xs text-gray-500">No image available</span>
+                        @endif
+                    </td>
                     <td class="p-4 font-medium">{{ $product->name }}</td>
                     <td class="p-4">{{ $product->category->name }}</td>
                     <td class="p-4">₱{{ number_format($product->price, 2) }}</td>
@@ -48,7 +56,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="p-6 text-center text-gray-500">No products yet.</td>
+                    <td colspan="6" class="p-6 text-center text-gray-500">No products yet.</td>
                 </tr>
             @endforelse
         </tbody>

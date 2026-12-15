@@ -95,7 +95,6 @@ class AdminProductCrudTest extends TestCase
                 'price' => '135.25',
                 'is_active' => '0',
                 'stock' => 999,
-                'image' => 'products/replacement.jpg',
             ])
             ->assertRedirect(route('admin.products.index'));
 
