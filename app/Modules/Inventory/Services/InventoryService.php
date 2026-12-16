@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Services;
 
 use App\Contracts\InventoryServiceInterface;
+use App\Events\StockLow;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Orders\Models\Order;
@@ -13,7 +14,10 @@ class InventoryService implements InventoryServiceInterface
 {
     public function deductStock(Order $order): void
     {
-        DB::transaction(function () use ($order) {
+        $lowStockProducts = DB::transaction(function () use ($order): array {
+            $lowStockProducts = [];
+            $threshold = config('inventory.low_stock_threshold');
+
             foreach ($order->items as $item) {
                 $product = Product::lockForUpdate()->find($item->product_id);
 
@@ -30,17 +34,50 @@ class InventoryService implements InventoryServiceInterface
                     'reason' => 'sale',
                 ]);
 
-                // TODO (Inventory team, Must 2): after the transaction, StockLow::dispatch($product) for every product
-                // whose stock is now <= config('inventory.low_stock_threshold')
+                if ($product->stock <= $threshold) {
+                    $lowStockProducts[$product->id] = $product;
+                }
             }
+
+            return $lowStockProducts;
         });
+
+        foreach ($lowStockProducts as $product) {
+            StockLow::dispatch($product);
+        }
     }
 
     public function restoreStock(Order $order): void
     {
-        // TODO (Inventory team, Must 1): add each item's quantity back and record a 'cancel' movement.
-        // Run it only once per order. Hint: if StockMovement::where('order_id', $order->id)
-        //     ->where('reason', 'cancel')->exists(), the order was already restored - do nothing.
+        DB::transaction(function () use ($order): void {
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->getKey());
+
+            if (StockMovement::query()
+                ->where('order_id', $lockedOrder->id)
+                ->where('reason', 'cancel')
+                ->exists()) {
+                return;
+            }
+
+            foreach ($lockedOrder->items()->orderBy('id')->get() as $item) {
+                $product = Product::query()->lockForUpdate()->find($item->product_id);
+
+                if (! $product) {
+                    continue;
+                }
+
+                $product->increment('stock', $item->quantity);
+
+                StockMovement::create([
+                    'product_id' => $product->id,
+                    'order_id' => $lockedOrder->id,
+                    'change' => $item->quantity,
+                    'reason' => 'cancel',
+                ]);
+            }
+        });
     }
 
     public function lowStock(): Collection
@@ -49,5 +86,27 @@ class InventoryService implements InventoryServiceInterface
             ->where('stock', '<=', config('inventory.low_stock_threshold'))
             ->orderBy('stock')
             ->get();
+    }
+
+    public function restock(Product $product, int $quantity, int $userId): void
+    {
+        if ($quantity < 1) {
+            throw new \InvalidArgumentException('Restock quantity must be greater than zero.');
+        }
+
+        DB::transaction(function () use ($product, $quantity, $userId): void {
+            $lockedProduct = Product::query()
+                ->lockForUpdate()
+                ->findOrFail($product->getKey());
+
+            $lockedProduct->increment('stock', $quantity);
+
+            StockMovement::create([
+                'product_id' => $lockedProduct->id,
+                'user_id' => $userId,
+                'change' => $quantity,
+                'reason' => 'restock',
+            ]);
+        });
     }
 }
