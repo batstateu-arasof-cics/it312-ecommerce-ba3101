@@ -3,7 +3,10 @@
 @section('title', 'Admin dashboard')
 
 @section('content')
-<h1 class="text-2xl font-bold mb-6">Admin dashboard</h1>
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">Admin dashboard</h1>
+    <a href="{{ route('admin.reports.sales') }}" class="text-sm text-blue-700 hover:underline">Sales report</a>
+</div>
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
     <div class="bg-white rounded shadow p-4">
