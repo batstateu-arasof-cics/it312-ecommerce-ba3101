@@ -26,7 +26,7 @@ Keeps `products.stock` correct: deducts on orders, restores on cancellation, rec
 > - [x] Low-stock threshold in `config/inventory.php` (`LOW_STOCK_THRESHOLD`, default 5) and `lowStock()`
 
 **Your work: Must items (graded)**
-- [ ] 1. `restoreStock()`: add quantities back, record `cancel` movements, run only once per order
+- [x] 1. `restoreStock()`: add quantities back, record `cancel` movements, run only once per order
 - [x] 2. Fire `StockLow` when a sale takes a product to or below the threshold
 - [ ] 3. Admin stock page (`/admin/inventory`): every product's stock with a restock form that records a `restock` movement
 - [ ] 4. Feature tests: order deducts, cancel restores once, restock adds, `StockLow` fires (`Event::fake()`)
@@ -64,10 +64,11 @@ None yet.
 
 ## Setup and testing
 - Manual test: note a product's stock, place an order for 2, check the stock dropped by 2 and a `stock_movements` row exists
-- Automated test: `php artisan test --filter=LowStockEventTest` verifies threshold handling and one event per product
+- Automated tests: `php artisan test --filter=RestoreStockTest` covers restoring each order item exactly once; `php artisan test --filter=LowStockEventTest` verifies threshold handling and one event per product
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | 2026-12-16 | Dispatch StockLow after sales at or below threshold | — | Cart-Teven |
+| 2026-12-16 | Restore stock exactly once when an order is cancelled | — | Cart-Teven |
 | | Starter code from instructor | — | Instructor |
