@@ -26,7 +26,7 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 
 **Your work: Must items (graded)**
 - [ ] 1. Orders by status and top 5 products by quantity sold on the dashboard
-- [ ] 2. Sales report page with a date range (`/admin/reports/sales`)
+- [x] 2. Sales report page with a date range (`/admin/reports/sales`)
 - [ ] 3. CSV export of the report
 - [ ] 4. Admin menu partial (`dashboard::partials.admin-menu`) other teams add their links to + feature tests (403 for customers, figures match orders)
 
@@ -58,12 +58,14 @@ None.
 | Method | URI | Controller@action | Middleware |
 | --- | --- | --- | --- |
 | GET | `/admin` | `DashboardController@index` | auth, admin |
+| GET | `/admin/reports/sales` | `DashboardController@report` | auth, admin |
 
 ## Setup and testing
-- Manual test: log in as `admin@shop.test`, open `/admin`; place an order as the customer and refresh
-- Automated tests:
+- Manual test: log in as `admin@shop.test`, open `/admin/reports/sales`, set a date range, and confirm the totals update
+- Automated test: `php artisan test --filter=DashboardSalesReportTest` checks date filtering, validation, authorization, and displayed totals
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
+| 2026-12-16 | Add admin sales report with date range filters | — | Cart-Teven |
 | | Starter code from instructor | — | Instructor |
