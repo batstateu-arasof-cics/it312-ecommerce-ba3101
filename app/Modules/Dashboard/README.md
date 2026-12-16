@@ -25,7 +25,7 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 > - [x] Low-stock panel (shows seeded low-stock products)
 
 **Your work: Must items (graded)**
-- [ ] 1. Orders by status and top 5 products by quantity sold on the dashboard
+- [x] 1. Orders by status and top 5 products by quantity sold on the dashboard
 - [ ] 2. Sales report page with a date range (`/admin/reports/sales`)
 - [ ] 3. CSV export of the report
 - [ ] 4. Admin menu partial (`dashboard::partials.admin-menu`) other teams add their links to + feature tests (403 for customers, figures match orders)
@@ -37,7 +37,7 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 ## Interface provided — `App\Contracts\ReportServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `salesSummary` | `?string $from, ?string $to` (Y-m-d) | `array` (total_sales, order_count, …) | Partial |
+| `salesSummary` | `?string $from, ?string $to` (Y-m-d) | `array` (sales, status counts, top products) | Done |
 
 ## Events
 - Fires: none
@@ -61,9 +61,10 @@ None.
 
 ## Setup and testing
 - Manual test: log in as `admin@shop.test`, open `/admin`; place an order as the customer and refresh
-- Automated tests:
+- Automated test: `php artisan test --filter=DashboardMustOneTest` checks status counts, top-five ordering, cancelled orders, and dashboard rendering
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
+| 2026-12-16 | Show order status counts and top five products sold | — | Cart-Teven |
 | | Starter code from instructor | — | Instructor |
