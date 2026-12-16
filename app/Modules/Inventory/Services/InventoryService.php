@@ -87,4 +87,26 @@ class InventoryService implements InventoryServiceInterface
             ->orderBy('stock')
             ->get();
     }
+
+    public function restock(Product $product, int $quantity, int $userId): void
+    {
+        if ($quantity < 1) {
+            throw new \InvalidArgumentException('Restock quantity must be greater than zero.');
+        }
+
+        DB::transaction(function () use ($product, $quantity, $userId): void {
+            $lockedProduct = Product::query()
+                ->lockForUpdate()
+                ->findOrFail($product->getKey());
+
+            $lockedProduct->increment('stock', $quantity);
+
+            StockMovement::create([
+                'product_id' => $lockedProduct->id,
+                'user_id' => $userId,
+                'change' => $quantity,
+                'reason' => 'restock',
+            ]);
+        });
+    }
 }
