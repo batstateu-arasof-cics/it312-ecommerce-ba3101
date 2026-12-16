@@ -14,10 +14,22 @@
         <p class="text-sm text-gray-500">Orders</p>
         <p class="text-2xl font-bold">{{ $summary['order_count'] }}</p>
     </div>
-    {{-- TODO (Dashboard team): orders by status, average order value --}}
+    {{-- TODO (Dashboard team): average order value --}}
 </div>
 
-<div class="grid md:grid-cols-2 gap-6">
+<div class="grid md:grid-cols-3 gap-6">
+    <section class="bg-white rounded shadow p-4">
+        <h2 class="font-semibold mb-2">Orders by status</h2>
+        <dl class="space-y-2">
+            @foreach ($summary['orders_by_status'] as $status => $count)
+                <div class="flex justify-between text-sm">
+                    <dt class="text-gray-600">{{ ucfirst($status) }}</dt>
+                    <dd class="font-semibold">{{ $count }}</dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
+
     <section class="bg-white rounded shadow p-4">
         <h2 class="font-semibold mb-2">Low stock</h2>
         @forelse ($lowStock as $product)
@@ -27,9 +39,15 @@
         @endforelse
     </section>
     <section class="bg-white rounded shadow p-4">
-        <h2 class="font-semibold mb-2">Top products</h2>
-        {{-- TODO (Dashboard team): top 5 products by quantity sold --}}
-        <p class="text-sm text-gray-500">Not built yet.</p>
+        <h2 class="font-semibold mb-2">Top 5 products by quantity sold</h2>
+        @forelse ($summary['top_products'] as $product)
+            <p class="flex justify-between gap-2 text-sm">
+                <span>{{ $product->name }}</span>
+                <span class="shrink-0 text-gray-500">{{ $product->quantity_sold }} sold</span>
+            </p>
+        @empty
+            <p class="text-sm text-gray-500">No sales yet.</p>
+        @endforelse
     </section>
 </div>
 
