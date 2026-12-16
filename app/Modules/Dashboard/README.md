@@ -27,8 +27,8 @@ The admin home page (`/admin`): sales figures, orders by status, top products, l
 **Your work: Must items (graded)**
 - [ ] 1. Orders by status and top 5 products by quantity sold on the dashboard
 - [x] 2. Sales report page with a date range (`/admin/reports/sales`)
-- [ ] 3. CSV export of the report
-- [ ] 4. Admin menu partial (`dashboard::partials.admin-menu`) other teams add their links to + feature tests (403 for customers, figures match orders)
+- [x] 3. CSV export of the report
+- [x] 4. Admin menu partial (`dashboard::partials.admin-menu`) other teams add their links to + feature tests (403 for customers, figures match orders)
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Daily sales chart (Chart.js from a CDN)
@@ -59,13 +59,18 @@ None.
 | --- | --- | --- | --- |
 | GET | `/admin` | `DashboardController@index` | auth, admin |
 | GET | `/admin/reports/sales` | `DashboardController@report` | auth, admin |
+| GET | `/admin/reports/sales/export` | `DashboardController@export` | auth, admin |
+
+Admin pages can include the shared navigation with `@include('dashboard::partials.admin-menu')`.
 
 ## Setup and testing
-- Manual test: log in as `admin@shop.test`, open `/admin/reports/sales`, set a date range, and confirm the totals update
-- Automated test: `php artisan test --filter=DashboardSalesReportTest` checks date filtering, validation, authorization, and displayed totals
+- Manual test: log in as `admin@shop.test`, use the admin menu to open `/admin/reports/sales`, set a date range, and export the filtered totals as CSV
+- Automated tests: `php artisan test --filter=DashboardSalesReportTest` checks date filtering and validation; `php artisan test --filter=DashboardStretchTest` checks CSV export, admin access, and dashboard figures
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
+| 2026-12-16 | Export filtered sales reports as CSV | — | Cart-Teven |
+| 2026-12-16 | Add reusable admin menu and feature tests | — | Cart-Teven |
 | 2026-12-16 | Add admin sales report with date range filters | — | Cart-Teven |
 | | Starter code from instructor | — | Instructor |

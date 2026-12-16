@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h1 class="text-2xl font-bold">Sales report</h1>
-    <a href="{{ route('admin.dashboard') }}" class="text-sm text-blue-700 hover:underline">Admin dashboard</a>
+    @include('dashboard::partials.admin-menu')
 </div>
 
 <form method="GET" action="{{ route('admin.reports.sales') }}" class="flex flex-wrap items-end gap-4 bg-white rounded shadow p-4 mb-6">
@@ -20,6 +20,12 @@
     <button type="submit" class="rounded bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">Apply dates</button>
     <a href="{{ route('admin.reports.sales') }}" class="text-sm text-gray-600 hover:underline">Clear</a>
 </form>
+
+<div class="flex justify-end mb-4">
+    <a href="{{ $exportUrl }}" class="rounded border border-blue-700 px-4 py-2 text-sm text-blue-700 hover:bg-blue-50">
+        Export CSV
+    </a>
+</div>
 
 <div class="grid sm:grid-cols-2 gap-4">
     <section class="bg-white rounded shadow p-4">
