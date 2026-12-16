@@ -3,6 +3,7 @@
 namespace App\Modules\Inventory\Services;
 
 use App\Contracts\InventoryServiceInterface;
+use App\Events\StockLow;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Orders\Models\Order;
@@ -13,7 +14,10 @@ class InventoryService implements InventoryServiceInterface
 {
     public function deductStock(Order $order): void
     {
-        DB::transaction(function () use ($order) {
+        $lowStockProducts = DB::transaction(function () use ($order): array {
+            $lowStockProducts = [];
+            $threshold = config('inventory.low_stock_threshold');
+
             foreach ($order->items as $item) {
                 $product = Product::lockForUpdate()->find($item->product_id);
 
@@ -30,10 +34,17 @@ class InventoryService implements InventoryServiceInterface
                     'reason' => 'sale',
                 ]);
 
-                // TODO (Inventory team, Must 2): after the transaction, StockLow::dispatch($product) for every product
-                // whose stock is now <= config('inventory.low_stock_threshold')
+                if ($product->stock <= $threshold) {
+                    $lowStockProducts[$product->id] = $product;
+                }
             }
+
+            return $lowStockProducts;
         });
+
+        foreach ($lowStockProducts as $product) {
+            StockLow::dispatch($product);
+        }
     }
 
     public function restoreStock(Order $order): void
