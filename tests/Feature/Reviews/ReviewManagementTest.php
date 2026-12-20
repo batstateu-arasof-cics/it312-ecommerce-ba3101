@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
+use App\Modules\Reviews\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -73,6 +74,75 @@ class ReviewManagementTest extends TestCase
             ->assertSessionHasErrors('review');
 
         $this->assertDatabaseCount('reviews', 3);
+    }
+
+    public function test_a_customer_can_edit_and_delete_their_own_review(): void
+    {
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $product = Product::where('slug', 'tablea-chocolate-200g')->firstOrFail();
+        $review = Review::create([
+            'product_id' => $product->id,
+            'user_id' => $customer->id,
+            'rating' => 3,
+            'comment' => 'Original review.',
+            'is_approved' => false,
+        ]);
+
+        $this->actingAs($customer)
+            ->get("/products/{$product->slug}")
+            ->assertOk()
+            ->assertSee('Your review')
+            ->assertSee('Your review is hidden from other customers.');
+
+        $this->patch(route('reviews.update', ['product' => $product->slug, 'review' => $review]), [
+            'rating' => 5,
+            'comment' => 'Updated review.',
+        ])
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Your review has been updated.');
+
+        $this->assertDatabaseHas('reviews', [
+            'id' => $review->id,
+            'rating' => 5,
+            'comment' => 'Updated review.',
+            'is_approved' => false,
+        ]);
+
+        $this->delete(route('reviews.destroy', ['product' => $product->slug, 'review' => $review]))
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Your review has been deleted.');
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+    }
+
+    public function test_a_customer_cannot_edit_or_delete_another_customers_review(): void
+    {
+        $owner = User::where('email', 'customer@shop.test')->firstOrFail();
+        $otherCustomer = User::factory()->create();
+        $product = Product::where('slug', 'tablea-chocolate-200g')->firstOrFail();
+        $review = Review::create([
+            'product_id' => $product->id,
+            'user_id' => $owner->id,
+            'rating' => 3,
+            'comment' => 'Owner review.',
+        ]);
+
+        $this->actingAs($otherCustomer)
+            ->patch(route('reviews.update', ['product' => $product->slug, 'review' => $review]), [
+                'rating' => 1,
+                'comment' => 'Unauthorized edit.',
+            ])
+            ->assertForbidden();
+
+        $this->delete(route('reviews.destroy', ['product' => $product->slug, 'review' => $review]))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('reviews', [
+            'id' => $review->id,
+            'user_id' => $owner->id,
+            'rating' => 3,
+            'comment' => 'Owner review.',
+        ]);
     }
 
     private function recordPurchase(User $customer, Product $product): void

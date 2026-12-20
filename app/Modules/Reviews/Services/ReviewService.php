@@ -31,4 +31,25 @@ class ReviewService implements ReviewServiceInterface
             'comment' => $comment,
         ]);
     }
+
+    public function getForUserAndProduct(int $userId, int $productId): ?Review
+    {
+        return Review::query()
+            ->where('user_id', $userId)
+            ->where('product_id', $productId)
+            ->first();
+    }
+
+    public function updateReview(Review $review, int $rating, string $comment): bool
+    {
+        $review->rating = $rating;
+        $review->comment = $comment;
+
+        return $review->save();
+    }
+
+    public function deleteReview(Review $review): bool
+    {
+        return (bool) $review->delete();
+    }
 }

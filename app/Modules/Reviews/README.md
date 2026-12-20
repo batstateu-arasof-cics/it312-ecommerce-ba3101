@@ -29,7 +29,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 - [ ] 4. Move the queries out of the partial into the service + feature tests (non-buyer 403, duplicate rejected)
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Edit or delete your own review
+- [x] Edit or delete your own review
 - [ ] Star breakdown (how many 5-star, 4-star, ...)
 
 ## Interface provided — `App\Contracts\ReviewServiceInterface`
@@ -38,6 +38,9 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | `getAverageRating` | `int $productId` | `?float` | Done |
 | `createReview` | `int $userId, int $productId, int $rating, string $comment` | `Review` | Done |
 | `hasReviewed` | `int $userId, int $productId` | `bool` | Done |
+| `getForUserAndProduct` | `int $userId, int $productId` | `?Review` | Done |
+| `updateReview` | `Review $review, int $rating, string $comment` | `bool` | Done |
+| `deleteReview` | `Review $review` | `bool` | Done |
 
 ## Events
 - Fires: none
@@ -57,14 +60,18 @@ Star ratings and written reviews on the product page. Only customers who bought 
 
 ## Routes
 - `POST /products/{product}/reviews` (`auth`) — submit one review after a paid, shipped, or completed purchase.
+- `PATCH /products/{product}/reviews/{review}` (`auth`, owner only) — update your review.
+- `DELETE /products/{product}/reviews/{review}` (`auth`, owner only) — delete your review.
 
 ## Setup and testing
 - Run the BA 3101 app using the instructions in the repository root `README.md`, then open a product page.
 - To submit a review, sign in as a customer with a paid, shipped, or completed order containing that product.
-- Automated tests: `php artisan test --filter=ReviewManagementTest` (purchase eligibility, duplicate prevention, and rating validation).
+- On the product page, update or delete your own review; another customer cannot modify it.
+- Automated tests: `php artisan test --filter=ReviewManagementTest`
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
 | 2026-12-20 | Added validated review submission and buyer-only, one-review-per-product checks | — | Group 10 |
+| 2026-12-20 | Added owner-only review editing and deletion | — | Group 10 |
