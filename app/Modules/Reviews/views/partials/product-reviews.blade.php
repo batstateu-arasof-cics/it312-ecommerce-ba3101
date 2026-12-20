@@ -5,20 +5,26 @@
         ->where('is_approved', true)
         ->latest()
         ->get();
-    $average = app(\App\Contracts\ReviewServiceInterface::class)->getAverageRating($product->id);
+    $reviewService = app(\App\Contracts\ReviewServiceInterface::class);
+    $average = $reviewService->getAverageRating($product->id);
+    $viewer = auth()->user();
+    $hasReviewed = $viewer && $reviewService->hasReviewed($viewer->id, $product->id);
+    $canReview = $viewer
+        && ! $hasReviewed
+        && app(\App\Contracts\OrderServiceInterface::class)->hasPurchased($viewer->id, $product->id);
 @endphp
 
 <section class="bg-white rounded shadow p-6 mt-8">
     <h2 class="text-lg font-semibold mb-1">Reviews</h2>
     <p class="text-sm text-gray-600 mb-4">
-        {{ $average !== null ? $average.' / 5 from '.$reviews->count().' review(s)' : 'No reviews yet.' }}
+        {{ $average !== null ? number_format($average, 1).' / 5 from '.$reviews->count().' review(s)' : 'No reviews yet.' }}
     </p>
 
     @if (session('status'))
         <p role="status" class="text-sm text-green-700 mb-4">{{ session('status') }}</p>
     @endif
 
-    @auth
+    @if ($canReview)
         <form method="POST" action="{{ route('reviews.store', ['product' => $product->slug]) }}" class="border-t py-4">
             @csrf
             <label for="review-rating" class="block text-sm font-medium mb-1">Your rating</label>
@@ -39,11 +45,19 @@
             @error('comment')
                 <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
             @enderror
+            @error('review')
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+            @enderror
+
             <button type="submit" class="mt-3 bg-gray-900 text-white rounded px-4 py-2">Submit review</button>
         </form>
+    @elseif ($viewer && $hasReviewed)
+        <p class="border-t py-4 text-sm text-gray-600">You have already reviewed this product.</p>
+    @elseif ($viewer)
+        <p class="border-t py-4 text-sm text-gray-600">Purchase this product to leave a review.</p>
     @else
         <p class="border-t py-4 text-sm text-gray-600">
-            <a href="{{ route('login') }}" class="underline">Log in</a> to leave a review.
+            <a href="{{ route('login') }}" class="underline">Log in</a> and purchase this product to leave a review.
         </p>
     @endif
 
