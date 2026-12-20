@@ -1,11 +1,7 @@
 {{-- Included by Catalog team's product page: @includeIf('reviews::partials.product-reviews', ['product' => $product]) --}}
 @php
-    $reviews = \App\Modules\Reviews\Models\Review::with('user')
-        ->where('product_id', $product->id)
-        ->where('is_approved', true)
-        ->latest()
-        ->get();
     $reviewService = app(\App\Contracts\ReviewServiceInterface::class);
+    $reviews = $reviewService->getApprovedForProduct($product->id);
     $average = $reviewService->getAverageRating($product->id);
     $viewer = auth()->user();
     $hasReviewed = $viewer && $reviewService->hasReviewed($viewer->id, $product->id);

@@ -26,7 +26,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 - [x] 1. Review form and `POST /products/{product}/reviews` with validation (rating 1–5)
 - [x] 2. Only buyers can review (`hasPurchased`), one review per product
 - [x] 3. Admin review list with hide/show (`/admin/reviews`)
-- [ ] 4. Move the queries out of the partial into the service + feature tests (non-buyer 403, duplicate rejected)
+- [x] 4. Move the queries out of the partial into the service + feature tests (non-buyer 403, duplicate rejected)
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Edit or delete your own review
@@ -36,6 +36,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
 | `getAverageRating` | `int $productId` | `?float` | Done |
+| `getApprovedForProduct` | `int $productId` | `Collection<int, Review>` | Done |
 | `hasReviewed` | `int $userId, int $productId` | `bool` | Done |
 | `createReview` | `int $userId, int $productId, int $rating, string $comment` | `Review` | Done |
 | `getForModeration` | — | `LengthAwarePaginator` | Done |
@@ -74,3 +75,4 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | | Starter code from instructor | — | Instructor |
 | 2026-12-20 | Added validated review submission and buyer-only, one-review-per-product checks | — | Group 10 |
 | 2026-12-20 | Added admin review moderation | — | Group 10 |
+| 2026-12-20 | Moved approved product review queries into the service and added Must 4 coverage | — | Group 10 |

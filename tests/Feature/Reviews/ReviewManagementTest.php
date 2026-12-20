@@ -117,6 +117,31 @@ class ReviewManagementTest extends TestCase
         $this->assertSame(5.0, app(ReviewServiceInterface::class)->getAverageRating($product->id));
     }
 
+    public function test_product_reviews_are_loaded_by_the_service_and_exclude_unapproved_reviews(): void
+    {
+        $product = Product::where('slug', 'tablea-chocolate-200g')->firstOrFail();
+        Review::query()->where('product_id', $product->id)->delete();
+
+        $approvedReview = Review::create([
+            'product_id' => $product->id,
+            'user_id' => User::factory()->create()->id,
+            'rating' => 5,
+            'comment' => 'Approved review.',
+        ]);
+        Review::create([
+            'product_id' => $product->id,
+            'user_id' => User::factory()->create()->id,
+            'rating' => 1,
+            'comment' => 'Hidden review.',
+            'is_approved' => false,
+        ]);
+
+        $reviews = app(ReviewServiceInterface::class)->getApprovedForProduct($product->id);
+
+        $this->assertSame([$approvedReview->id], $reviews->modelKeys());
+        $this->assertTrue($reviews->first()->relationLoaded('user'));
+    }
+
     private function recordPurchase(User $customer, Product $product): void
     {
         $order = Order::create([

@@ -5,6 +5,7 @@ namespace App\Modules\Reviews\Services;
 use App\Contracts\ReviewServiceInterface;
 use App\Modules\Reviews\Models\Review;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class ReviewService implements ReviewServiceInterface
 {
@@ -13,6 +14,17 @@ class ReviewService implements ReviewServiceInterface
         $average = Review::where('product_id', $productId)->where('is_approved', true)->avg('rating');
 
         return $average === null ? null : round((float) $average, 1);
+    }
+
+    /** @return Collection<int, Review> */
+    public function getApprovedForProduct(int $productId): Collection
+    {
+        return Review::query()
+            ->with('user')
+            ->where('product_id', $productId)
+            ->where('is_approved', true)
+            ->latest()
+            ->get();
     }
 
     public function hasReviewed(int $userId, int $productId): bool
