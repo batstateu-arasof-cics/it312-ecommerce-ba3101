@@ -1,21 +1,61 @@
 {{-- Included by Catalog team's product page: @includeIf('reviews::partials.product-reviews', ['product' => $product]) --}}
 @php
-    $reviews = \App\Modules\Reviews\Models\Review::with('user')
-        ->where('product_id', $product->id)
-        ->where('is_approved', true)
-        ->latest()
-        ->get();
-    $average = app(\App\Contracts\ReviewServiceInterface::class)->getAverageRating($product->id);
+    $reviewService = app(\App\Contracts\ReviewServiceInterface::class);
+    $reviews = $reviewService->getApprovedForProduct($product->id);
+    $average = $reviewService->getAverageRating($product->id);
+    $viewer = auth()->user();
+    $hasReviewed = $viewer && $reviewService->hasReviewed($viewer->id, $product->id);
+    $canReview = $viewer
+        && ! $hasReviewed
+        && app(\App\Contracts\OrderServiceInterface::class)->hasPurchased($viewer->id, $product->id);
 @endphp
 
 <section class="bg-white rounded shadow p-6 mt-8">
     <h2 class="text-lg font-semibold mb-1">Reviews</h2>
     <p class="text-sm text-gray-600 mb-4">
-        {{ $average ? $average.' / 5 from '.$reviews->count().' review(s)' : 'No reviews yet.' }}
+        {{ $average !== null ? number_format($average, 1).' / 5 from '.$reviews->count().' review(s)' : 'No reviews yet.' }}
     </p>
 
-    {{-- TODO (Reviews team): review form, shown only when OrderServiceInterface::hasPurchased() is true
-         and the customer has not reviewed this product yet --}}
+    @if (session('status'))
+        <p role="status" class="text-sm text-green-700 mb-4">{{ session('status') }}</p>
+    @endif
+
+    @if ($canReview)
+        <form method="POST" action="{{ route('reviews.store', ['product' => $product->slug]) }}" class="border-t py-4">
+            @csrf
+            <label for="review-rating" class="block text-sm font-medium mb-1">Your rating</label>
+            <select id="review-rating" name="rating" required class="border rounded px-3 py-2">
+                @foreach (range(5, 1) as $rating)
+                    <option value="{{ $rating }}" @selected(old('rating', 5) == $rating)>
+                        {{ $rating }} {{ $rating === 1 ? 'star' : 'stars' }}
+                    </option>
+                @endforeach
+            </select>
+            @error('rating')
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+            @enderror
+
+            <label for="review-comment" class="block text-sm font-medium mt-3 mb-1">Your review</label>
+            <textarea id="review-comment" name="comment" rows="4" maxlength="2000" required
+                class="w-full border rounded px-3 py-2">{{ old('comment') }}</textarea>
+            @error('comment')
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+            @enderror
+            @error('review')
+                <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
+            @enderror
+
+            <button type="submit" class="mt-3 bg-gray-900 text-white rounded px-4 py-2">Submit review</button>
+        </form>
+    @elseif ($viewer && $hasReviewed)
+        <p class="border-t py-4 text-sm text-gray-600">You have already reviewed this product.</p>
+    @elseif ($viewer)
+        <p class="border-t py-4 text-sm text-gray-600">Purchase this product to leave a review.</p>
+    @else
+        <p class="border-t py-4 text-sm text-gray-600">
+            <a href="{{ route('login') }}" class="underline">Log in</a> and purchase this product to leave a review.
+        </p>
+    @endif
 
     @foreach ($reviews as $review)
         <div class="border-t py-3">
