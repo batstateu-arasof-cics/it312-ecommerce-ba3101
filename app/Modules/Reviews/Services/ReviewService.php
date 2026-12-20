@@ -15,6 +15,23 @@ class ReviewService implements ReviewServiceInterface
         return $average === null ? null : round((float) $average, 1);
     }
 
+    public function getRatingBreakdown(int $productId): array
+    {
+        $counts = Review::query()
+            ->where('product_id', $productId)
+            ->where('is_approved', true)
+            ->selectRaw('rating, COUNT(*) as total')
+            ->groupBy('rating')
+            ->pluck('total', 'rating');
+        $breakdown = array_fill(1, 5, 0);
+
+        foreach ($counts as $rating => $total) {
+            $breakdown[(int) $rating] = (int) $total;
+        }
+
+        return $breakdown;
+    }
+
     public function hasReviewed(int $userId, int $productId): bool
     {
         return Review::query()

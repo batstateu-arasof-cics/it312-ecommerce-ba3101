@@ -117,6 +117,42 @@ class ReviewManagementTest extends TestCase
         $this->assertSame(5.0, app(ReviewServiceInterface::class)->getAverageRating($product->id));
     }
 
+    public function test_star_breakdown_counts_approved_reviews_and_includes_zero_counts(): void
+    {
+        $product = Product::where('slug', 'tablea-chocolate-200g')->firstOrFail();
+        Review::query()->where('product_id', $product->id)->delete();
+
+        foreach ([5, 5, 3] as $rating) {
+            Review::create([
+                'product_id' => $product->id,
+                'user_id' => User::factory()->create()->id,
+                'rating' => $rating,
+                'comment' => 'Approved review.',
+            ]);
+        }
+
+        Review::create([
+            'product_id' => $product->id,
+            'user_id' => User::factory()->create()->id,
+            'rating' => 4,
+            'comment' => 'Hidden review.',
+            'is_approved' => false,
+        ]);
+
+        $this->assertSame(
+            [1 => 0, 2 => 0, 3 => 1, 4 => 0, 5 => 2],
+            app(ReviewServiceInterface::class)->getRatingBreakdown($product->id),
+        );
+
+        $this->get("/products/{$product->slug}")
+            ->assertOk()
+            ->assertSee('5 stars: 2')
+            ->assertSee('4 stars: 0')
+            ->assertSee('3 stars: 1')
+            ->assertSee('2 stars: 0')
+            ->assertSee('1 star: 0');
+    }
+
     private function recordPurchase(User $customer, Product $product): void
     {
         $order = Order::create([

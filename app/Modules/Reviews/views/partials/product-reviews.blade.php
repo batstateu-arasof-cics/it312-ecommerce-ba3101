@@ -7,6 +7,7 @@
         ->get();
     $reviewService = app(\App\Contracts\ReviewServiceInterface::class);
     $average = $reviewService->getAverageRating($product->id);
+    $ratingBreakdown = $reviewService->getRatingBreakdown($product->id);
     $viewer = auth()->user();
     $hasReviewed = $viewer && $reviewService->hasReviewed($viewer->id, $product->id);
     $canReview = $viewer
@@ -19,6 +20,12 @@
     <p class="text-sm text-gray-600 mb-4">
         {{ $average !== null ? number_format($average, 1).' / 5 from '.$reviews->count().' review(s)' : 'No reviews yet.' }}
     </p>
+
+    <ul class="mb-4 text-sm text-gray-600" aria-label="Review rating breakdown">
+        @foreach (range(5, 1) as $rating)
+            <li>{{ $rating }} {{ $rating === 1 ? 'star' : 'stars' }}: {{ $ratingBreakdown[$rating] }}</li>
+        @endforeach
+    </ul>
 
     @if (session('status'))
         <p role="status" class="text-sm text-green-700 mb-4">{{ session('status') }}</p>

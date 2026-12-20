@@ -30,12 +30,13 @@ Star ratings and written reviews on the product page. Only customers who bought 
 
 **Your work: Stretch items (bonus, after all Musts)**
 - [ ] Edit or delete your own review
-- [ ] Star breakdown (how many 5-star, 4-star, ...)
+- [x] Star breakdown (how many 5-star, 4-star, ...)
 
 ## Interface provided — `App\Contracts\ReviewServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
 | `getAverageRating` | `int $productId` | `?float` | Done |
+| `getRatingBreakdown` | `int $productId` | `array<int, int>` | Done |
 | `hasReviewed` | `int $userId, int $productId` | `bool` | Done |
 | `createReview` | `int $userId, int $productId, int $rating, string $comment` | `Review` | Done |
 | `getForModeration` | — | `LengthAwarePaginator` | Done |
@@ -66,6 +67,7 @@ Star ratings and written reviews on the product page. Only customers who bought 
 - Run the BA 3101 app using the instructions in the repository root `README.md`, then open a product page.
 - To submit a review, sign in as a customer with a paid, shipped, or completed order containing that product.
 - Sign in with the seeded admin account and visit `/admin/reviews` to hide or restore reviews.
+- The product page displays counts for approved 1–5 star reviews.
 - Automated tests: `php artisan test --filter=ReviewManagementTest`
 
 ## Changelog
@@ -74,3 +76,4 @@ Star ratings and written reviews on the product page. Only customers who bought 
 | | Starter code from instructor | — | Instructor |
 | 2026-12-20 | Added validated review submission and buyer-only, one-review-per-product checks | — | Group 10 |
 | 2026-12-20 | Added admin review moderation | — | Group 10 |
+| 2026-12-20 | Added approved-review star breakdown | — | Group 10 |
