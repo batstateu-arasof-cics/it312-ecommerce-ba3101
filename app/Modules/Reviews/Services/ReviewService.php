@@ -4,6 +4,7 @@ namespace App\Modules\Reviews\Services;
 
 use App\Contracts\ReviewServiceInterface;
 use App\Modules\Reviews\Models\Review;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ReviewService implements ReviewServiceInterface
 {
@@ -30,5 +31,21 @@ class ReviewService implements ReviewServiceInterface
             'rating' => $rating,
             'comment' => $comment,
         ]);
+    }
+
+    public function getForModeration(): LengthAwarePaginator
+    {
+        return Review::query()
+            ->with(['user', 'product'])
+            ->latest()
+            ->paginate(15);
+    }
+
+    public function toggleApproval(Review $review): Review
+    {
+        $review->is_approved = ! $review->is_approved;
+        $review->save();
+
+        return $review;
     }
 }

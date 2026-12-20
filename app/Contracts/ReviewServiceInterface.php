@@ -3,6 +3,7 @@
 namespace App\Contracts;
 
 use App\Modules\Reviews\Models\Review;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**
  * Provided by: Reviews team
@@ -15,4 +16,8 @@ interface ReviewServiceInterface
     public function hasReviewed(int $userId, int $productId): bool;
 
     public function createReview(int $userId, int $productId, int $rating, string $comment): Review;
+
+    public function getForModeration(): LengthAwarePaginator;
+
+    public function toggleApproval(Review $review): Review;
 }

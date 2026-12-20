@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Reviews;
 
+use App\Contracts\ReviewServiceInterface;
 use App\Models\User;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
+use App\Modules\Reviews\Models\Review;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -73,6 +75,46 @@ class ReviewManagementTest extends TestCase
             ->assertSessionHasErrors('review');
 
         $this->assertDatabaseCount('reviews', 3);
+    }
+
+    public function test_admin_can_hide_and_restore_reviews_but_customers_cannot_moderate(): void
+    {
+        $admin = User::where('email', 'admin@shop.test')->firstOrFail();
+        $customer = User::where('email', 'customer@shop.test')->firstOrFail();
+        $product = Product::where('slug', 'tablea-chocolate-200g')->firstOrFail();
+        $review = Review::create([
+            'product_id' => $product->id,
+            'user_id' => $customer->id,
+            'rating' => 5,
+            'comment' => 'A review to moderate.',
+        ]);
+
+        $this->actingAs($customer)->get(route('admin.reviews.index'))->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get(route('admin.reviews.index'))
+            ->assertOk()
+            ->assertSee('A review to moderate.');
+
+        $this->actingAs($customer)
+            ->patch(route('admin.reviews.toggle', $review))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.reviews.toggle', $review))
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Review has been hidden.');
+
+        $this->assertFalse($review->fresh()->is_approved);
+        $this->assertNull(app(ReviewServiceInterface::class)->getAverageRating($product->id));
+        $this->get("/products/{$product->slug}")->assertDontSee('A review to moderate.');
+
+        $this->patch(route('admin.reviews.toggle', $review))
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Review is now visible.');
+
+        $this->assertTrue($review->fresh()->is_approved);
+        $this->assertSame(5.0, app(ReviewServiceInterface::class)->getAverageRating($product->id));
     }
 
     private function recordPurchase(User $customer, Product $product): void
