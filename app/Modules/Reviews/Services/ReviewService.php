@@ -13,4 +13,14 @@ class ReviewService implements ReviewServiceInterface
 
         return $average === null ? null : round((float) $average, 1);
     }
+
+    public function createReview(int $userId, int $productId, int $rating, string $comment): Review
+    {
+        return Review::query()->create([
+            'user_id' => $userId,
+            'product_id' => $productId,
+            'rating' => $rating,
+            'comment' => $comment,
+        ]);
+    }
 }
