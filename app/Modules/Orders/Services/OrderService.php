@@ -2,6 +2,7 @@
 
 namespace App\Modules\Orders\Services;
 
+use App\Events\OrderCancelled;
 use App\Contracts\CartServiceInterface;
 use App\Contracts\OrderServiceInterface;
 use App\Contracts\ShippingServiceInterface;
@@ -88,11 +89,16 @@ class OrderService implements OrderServiceInterface
 
         $order = Order::findOrFail($orderId);
 
-        // TODO (Orders team, Must 2): throw InvalidArgumentException when ! $order->canTransitionTo($status)
-        // TODO (Orders team, Must 2): after saving, fire OrderCancelled::dispatch($order) when $status is cancelled
-
+      if (! $order->canTransitionTo($status)) {
+            throw new InvalidArgumentException(
+                "Cannot change order from {$order->status} to {$status}."
+            );
+        }
         $order->update(['status' => $status]);
-
+        
+        if ($status === Order::CANCELLED) {
+            OrderCancelled::dispatch($order); 
+        }
         return $order;
     }
 
