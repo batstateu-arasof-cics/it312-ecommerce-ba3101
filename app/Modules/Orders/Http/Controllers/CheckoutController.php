@@ -7,7 +7,9 @@ use App\Contracts\OrderServiceInterface;
 use App\Contracts\PaymentServiceInterface;
 use App\Contracts\ShippingServiceInterface;
 use App\Contracts\UserServiceInterface;
+use App\Contracts\VoucherServiceInterface;
 use App\Http\Controllers\Controller;
+use App\Modules\Users\Models\Address;
 use Illuminate\Http\Request;
 use RuntimeException;
 
@@ -18,6 +20,7 @@ class CheckoutController extends Controller
         CartServiceInterface $cart,
         UserServiceInterface $users,
         ShippingServiceInterface $shipping,
+        VoucherServiceInterface $vouchers,
     ) {
         $userId = $request->user()->id;
         $items = $cart->getItems($userId);
