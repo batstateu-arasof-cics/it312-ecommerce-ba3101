@@ -9,6 +9,7 @@ use App\Contracts\ShippingServiceInterface;
 use App\Contracts\UserServiceInterface;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 class CheckoutController extends Controller
 {
@@ -25,11 +26,26 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Your cart is empty.');
         }
 
+        // Stretch: address picker (the chosen address comes back as ?address_id=)
+        $addresses = Address::where('user_id', $userId)->get();
+        $address = $request->filled('address_id')
+            ? $addresses->firstWhere('id', (int) $request->input('address_id'))
+            : null;
+        $address ??= $users->getDefaultAddress($userId);
+
+        $subtotal = $cart->getSubtotal($userId);
+        $shippingFee = $shipping->getShippingFee($address);
+
+        // Stretch: voucher preview (the "Apply" button reloads this page with ?voucher_code=)
+        $voucherCode = $request->input('voucher_code');
+        $discount = $voucherCode ? $vouchers->apply($voucherCode, $subtotal) : 0;
+        $paymentMethod = $request->input('payment_method', 'cod');
+        
         $address = $users->getDefaultAddress($userId);
         $subtotal = $cart->getSubtotal($userId);
         $shippingFee = $shipping->getShippingFee($address);
 
-        return view('orders::checkout', compact('items', 'address', 'subtotal', 'shippingFee'));
+        return view('orders::checkout', compact('items', 'address', 'subtotal', 'shippingFee', 'voucherCode', 'discount', 'paymentMethod'));
     }
 
     public function store(Request $request, OrderServiceInterface $orders, PaymentServiceInterface $payments)
@@ -37,11 +53,16 @@ class CheckoutController extends Controller
         $data = $request->validate([
             'payment_method' => ['required', 'in:cod,online'],
             'voucher_code' => ['nullable', 'string', 'max:50'],
+            'address_id' => ['nullable', 'integer'],                      
         ]);
 
         // TODO (Orders team): re-check stock for every item before creating the order (CatalogServiceInterface::isAvailable)
-
-        $order = $orders->createFromCart($request->user()->id, $data);
+         try {
+            $order = $orders->createFromCart($request->user()->id, $data);
+         } catch (RuntimeException $e) { // empty cart or not enough stock
+            return redirect()->route('cart.index')->with('error', $e->getMessage());
+        }
+        
         $payment = $payments->createPayment($order, $data['payment_method']);
 
         if ($payment->checkout_url) {
