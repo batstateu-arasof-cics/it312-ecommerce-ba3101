@@ -31,11 +31,12 @@ class CheckoutController extends Controller
 
         // Stretch: address picker (the chosen address comes back as ?address_id=)
         $addresses = Address::where('user_id', $userId)->get();
+        
         $address = $request->filled('address_id')
             ? $addresses->firstWhere('id', (int) $request->input('address_id'))
             : null;
+        
         $address ??= $users->getDefaultAddress($userId);
-
         $subtotal = $cart->getSubtotal($userId);
         $shippingFee = $shipping->getShippingFee($address);
 
@@ -43,12 +44,8 @@ class CheckoutController extends Controller
         $voucherCode = $request->input('voucher_code');
         $discount = $voucherCode ? $vouchers->apply($voucherCode, $subtotal) : 0;
         $paymentMethod = $request->input('payment_method', 'cod');
-        
-        $address = $users->getDefaultAddress($userId);
-        $subtotal = $cart->getSubtotal($userId);
-        $shippingFee = $shipping->getShippingFee($address);
 
-        return view('orders::checkout', compact('items', 'address', 'subtotal', 'shippingFee', 'voucherCode', 'discount', 'paymentMethod'));
+        return view('orders::checkout', compact('items', 'addresses', 'address', 'subtotal', 'shippingFee', 'voucherCode', 'discount', 'paymentMethod'));
     }
 
     public function store(Request $request, OrderServiceInterface $orders, PaymentServiceInterface $payments)
