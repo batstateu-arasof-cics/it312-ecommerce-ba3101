@@ -2,9 +2,11 @@
 
 namespace App\Modules\Orders\Services;
 
+use App\Events\OrderCancelled;
 use App\Contracts\CartServiceInterface;
 use App\Contracts\OrderServiceInterface;
 use App\Contracts\ShippingServiceInterface;
+use App\Contracts\CatalogServiceInterface;
 use App\Contracts\UserServiceInterface;
 use App\Contracts\VoucherServiceInterface;
 use App\Events\OrderPlaced;
@@ -21,6 +23,7 @@ class OrderService implements OrderServiceInterface
         private UserServiceInterface $users,
         private VoucherServiceInterface $vouchers,
         private ShippingServiceInterface $shipping,
+        private CatalogServiceInterface $catalog,
     ) {}
 
     public function createFromCart(int $userId, array $checkout = []): Order
@@ -31,7 +34,12 @@ class OrderService implements OrderServiceInterface
             throw new RuntimeException('The cart is empty.');
         }
 
-        // TODO (Orders team): use $checkout['address_id'] when the customer picks an address (after Users team builds the address book)
+        foreach ($items as $item) {
+            if (! $this->catalog->isAvailable($item->product_id, $item->quantity)) {
+                throw new RuntimeException("Not enough stock for {$item->product->name}.");
+            }
+        }
+        
         $address = isset($checkout['address_id'])
             ? Address::where('user_id', $userId)->find($checkout['address_id'])
             : $this->users->getDefaultAddress($userId);
@@ -88,11 +96,18 @@ class OrderService implements OrderServiceInterface
 
         $order = Order::findOrFail($orderId);
 
-        // TODO (Orders team, Must 2): throw InvalidArgumentException when ! $order->canTransitionTo($status)
-        // TODO (Orders team, Must 2): after saving, fire OrderCancelled::dispatch($order) when $status is cancelled
+         if (! $order->canTransitionTo($status)) {
+            throw new InvalidArgumentException(
+                "Cannot change order from {$order->status} to {$status}."
+            );
+        }
 
         $order->update(['status' => $status]);
 
+        if ($status === Order::CANCELLED) {
+            OrderCancelled::dispatch($order);
+        }
+        
         return $order;
     }
 
