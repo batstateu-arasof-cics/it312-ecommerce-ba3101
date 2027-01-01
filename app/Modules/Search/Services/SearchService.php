@@ -32,10 +32,9 @@ class SearchService implements SearchServiceInterface
         }
 
         if (isset($filters['min_rating']) && $filters['min_rating'] !== '' && $filters['min_rating'] !== null) {
-            $minRating = (float) $filters['min_rating'];
             $products->whereRaw(
-                '(SELECT AVG(r.rating) FROM reviews r WHERE r.product_id = products.id AND r.is_approved = 1) >= ?',
-                [$minRating]
+                '(SELECT AVG(r.rating) FROM reviews r WHERE r.product_id = products.id AND r.is_approved = 1) >= CAST(? AS REAL)',
+                [(float) $filters['min_rating']]
             );
         }
 
