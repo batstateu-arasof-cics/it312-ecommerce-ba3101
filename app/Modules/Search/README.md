@@ -22,19 +22,19 @@ Keyword search, filters (category, price range, rating), sorting, and pagination
 > - [x] Paginated results page
 
 **Your work: Must items (graded)**
-- [ ] 1. Category filter
-- [ ] 2. Price range filter (min, max)
-- [ ] 3. Sorting: price low–high, high–low, newest
-- [ ] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
+- [x] 1. Category filter
+- [x] 2. Price range filter (min, max)
+- [x] 3. Sorting: price low–high, high–low, newest
+- [x] 4. Filter inputs that keep their values, validated in `SearchController` + feature tests combining filters
 
 **Your work: Stretch items (bonus, after all Musts)**
-- [ ] Rating filter using Reviews team's reviews
+- [x] Rating filter using Reviews team's reviews
 - [ ] Search suggestions while typing
 
 ## Interface provided — `App\Contracts\SearchServiceInterface`
 | Method | Parameters | Returns | Status |
 | --- | --- | --- | --- |
-| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Keyword only; filters **to do** |
+| `search` | `string $query, array $filters, int $perPage = 12` | `LengthAwarePaginator` of `Product` | Complete |
 
 ## Events
 - Fires: none
@@ -56,9 +56,11 @@ None.
 
 ## Setup and testing
 - Manual test: `/search?q=coffee`
-- Automated tests:
+- Automated tests: `php artisan test --filter=SearchFiltersTest` (`tests/Feature/Search/SearchFiltersTest.php`)
+  - Category, price range, sorting, rating, combined filters with retained values, and input validation
 
 ## Changelog
 | Date | Change | PR # | Author |
 | --- | --- | --- | --- |
 | | Starter code from instructor | — | Instructor |
+| 2027-01-01 | Add category, price range, rating and sort filters with validation, retained inputs, and feature tests | — | @Tashumii |

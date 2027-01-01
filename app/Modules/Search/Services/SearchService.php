@@ -19,11 +19,34 @@ class SearchService implements SearchServiceInterface
             });
         }
 
-        // TODO (Search team): category_id filter
-        // TODO (Search team): min_price / max_price filter
-        // TODO (Search team): min_rating filter (use ReviewServiceInterface or join reviews once Reviews team merges)
-        // TODO (Search team): sort = price_asc | price_desc | newest
+        if (! empty($filters['category_id'])) {
+            $products->where('category_id', (int) $filters['category_id']);
+        }
 
-        return $products->latest()->paginate($perPage)->withQueryString();
+        if (isset($filters['min_price']) && $filters['min_price'] !== '' && $filters['min_price'] !== null) {
+            $products->where('price', '>=', $filters['min_price']);
+        }
+
+        if (isset($filters['max_price']) && $filters['max_price'] !== '' && $filters['max_price'] !== null) {
+            $products->where('price', '<=', $filters['max_price']);
+        }
+
+        if (isset($filters['min_rating']) && $filters['min_rating'] !== '' && $filters['min_rating'] !== null) {
+            $products->whereRaw(
+                '(SELECT AVG(r.rating) FROM reviews r WHERE r.product_id = products.id AND r.is_approved = 1) >= CAST(? AS REAL)',
+                [(float) $filters['min_rating']]
+            );
+        }
+
+        $sort = $filters['sort'] ?? null;
+        if ($sort === 'price_asc') {
+            $products->orderBy('price', 'asc');
+        } elseif ($sort === 'price_desc') {
+            $products->orderBy('price', 'desc');
+        } else {
+            $products->latest();
+        }
+
+        return $products->paginate($perPage)->withQueryString();
     }
 }
